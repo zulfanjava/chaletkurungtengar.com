@@ -1204,7 +1204,7 @@
             </div>
 
             <section class="filter-section"><h3 class="filter-title">Filter Bookings</h3><div class="filter-controls"><div class="filter-group"><label>Status</label><select id="filter-status"><option value="all">All Status</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="cancelled">Cancelled</option></select></div><div class="filter-group"><label>Room Type</label><select id="filter-room"><option value="all">All Rooms</option><option value="queen">Standard Queen</option><option value="standard">Standard Triple</option><option value="wheelchair">Standard Triple Wheelchair Accessible</option><option value="queen-sofabed">Standard Queen with Sofabed</option><option value="family">Standard Family</option><option value="superior-standard-family">Superior Standard Family</option><option value="seaview">Seaview Queen</option><option value="superior-seaview-queen">Superior Seaview Queen</option><option value="triple">Seaview Triple</option><option value="superior-seaview-triple">Superior Seaview Triple</option><option value="seaview-family">Superior Seaview Family</option><option value="superior">Superior Seaview Room</option></select></div><div class="filter-group"><label>Check-in Date</label><input type="date" id="filter-date" class="filter-input"></div><div class="filter-actions"><button class="filter-btn" id="apply-filters"><i class="fas fa-filter"></i> Apply</button><button class="filter-btn clear" id="clear-filters"><i class="fas fa-times"></i> Clear</button></div></div></section>
-            <section class="bookings-section"><div class="section-header"><h2 class="section-title">Booking Management</h2><div class="section-actions"><button class="action-btn export-btn" id="export-bookings"><i class="fas fa-download"></i> Export</button><button class="action-btn delete-all-btn" id="delete-all-bookings"><i class="fas fa-trash"></i> Delete All</button></div></div><div class="spinner" id="bookings-spinner"></div><div class="table-container"><table class="bookings-table" id="bookings-table"><thead><tr><th>ID</th><th>Guest</th><th>Room</th><th>Check-in</th><th>Status</th><th>Actions</th></tr></thead><tbody id="bookings-table-body"></tbody></table><div class="no-bookings" id="no-bookings-message">No bookings found</div></div></section>
+            <section class="bookings-section"><div class="section-header"><h2 class="section-title">Booking Management</h2><div class="section-actions"><button class="action-btn export-btn" id="export-bookings"><i class="fas fa-download"></i> Export</button><button class="action-btn delete-all-btn" id="delete-all-bookings"><i class="fas fa-trash"></i> Delete All</button></div></div><div class="spinner" id="bookings-spinner"></div><div class="table-container"><table class="bookings-table" id="bookings-table"><thead><tr><th>ID</th><th>Guest</th><th>Room</th><th>Check-in</th><th>Booking Created (MYT)</th><th>Payment Method</th><th>Payment Date &amp; Time (MYT)</th><th>Status</th><th>Actions</th></tr></thead><tbody id="bookings-table-body"></tbody></table><div class="no-bookings" id="no-bookings-message">No bookings found</div></div></section>
         </main>
         <footer class="admin-footer"><div class="footer-content"><p>&copy; <span id="current-year"></span> Chalet Kurung Tengor</p><p>Admin Panel v1.0</p></div></footer>
     </div>
@@ -1417,6 +1417,18 @@
         document.getElementById('export-bookings').addEventListener('click', exportBookingsToCSV);
         document.getElementById('delete-all-bookings').addEventListener('click', () => showConfirmationModal('Delete All Bookings', 'Delete ALL bookings? This cannot be undone.', 'deleteAll'));
 
+        function formatPaymentDate(value) {
+            if (!value) return 'Not recorded';
+            const date = typeof value.toDate === 'function' ? value.toDate() : new Date(value);
+            if (!Number.isFinite(date.getTime())) return 'Not recorded';
+            return new Intl.DateTimeFormat('en-MY', {timeZone: 'Asia/Kuala_Lumpur', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true}).format(date);
+        }
+        function paymentDate(b) {
+            return formatPaymentDate(b.paidAt || b.paid_at || b.paymentDate || b.paymentTimestamp || b.payment?.paidAt || b.payment?.paid_at);
+        }
+        function paymentText(value) {
+            return String(value ?? 'Not recorded').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
         async function loadBookings() {
             if (!auth.currentUser) return;
             const statusFilter = document.getElementById('filter-status').value;
@@ -1449,6 +1461,9 @@
                                     <td><strong>${booking.name}</strong><br><small>${booking.phone || 'No phone'}</small></td>
                                     <td>${roomNames[booking.roomType] || booking.roomType}</td>
                                     <td>${new Date(booking.checkIn).toLocaleDateString()}</td>
+                                    <td>${formatPaymentDate(booking.createdAt)}</td>
+                                    <td>${paymentText(booking.paymentMethod)}</td>
+                                    <td><strong>${paymentDate(booking)}</strong></td>
                                     <td><span class="status-badge status-${booking.status || 'pending'}">${booking.status || 'Pending'}</span></td>
                                     <td><div class="action-buttons">${booking.status !== 'confirmed' ? `<button class="action-btn-small confirm-btn" data-id="${booking.id}"><i class="fas fa-check"></i></button>` : ''}${booking.status !== 'cancelled' ? `<button class="action-btn-small cancel-btn" data-id="${booking.id}"><i class="fas fa-times"></i></button>` : ''}<button class="action-btn-small view-btn" data-id="${booking.id}"><i class="fas fa-eye"></i></button><button class="action-btn-small delete-btn" data-id="${booking.id}"><i class="fas fa-trash"></i></button></div></td>`;
                     tbody.appendChild(row);
@@ -1504,6 +1519,10 @@
                         <p><strong>Total Amount:</strong> MYR ${booking.totalPrice ? booking.totalPrice.toFixed(2) : '0.00'}</p>
                         <p><strong>Payment Method:</strong></p>
                         ${paymentHtml}
+                        <p><strong>Booking Created (MYT):</strong> ${formatPaymentDate(booking.createdAt)}</p>
+                        <p><strong>Payment Date &amp; Time (MYT):</strong> ${paymentDate(booking)}</p>
+                        <p><strong>Payment Reference:</strong> ${paymentText(booking.billplzId || booking.billId || booking.paymentReference || booking.transactionId)}</p>
+                        <p><small>Payment time is shown only when recorded in the database. Booking creation is not proof of payment.</small></p>
                         <p><strong>Status:</strong> <span class="status-badge status-${booking.status || 'pending'}">${booking.status || 'Pending'}</span></p>
                     </div>
                     ${booking.specialRequests ? `<div class="detail-section"><strong><i class="fas fa-comment"></i> Special Requests</strong><p>${booking.specialRequests}</p></div>` : ''}
@@ -1517,10 +1536,10 @@
         async function deleteAllBookings() { const snapshot = await db.collection('bookings').get(); const batch = db.batch(); snapshot.forEach(doc => batch.delete(doc.ref)); await batch.commit(); loadBookings(); }
         async function exportBookingsToCSV() {
             const snapshot = await db.collection('bookings').orderBy('createdAt', 'desc').get();
-            let csv = 'Booking ID,Name,Email,Phone,Room Type,Check-in,Check-out,Guests,Status,Total Price,Payment Method\n';
+            let csv = 'Booking ID,Name,Email,Phone,Room Type,Check-in,Check-out,Guests,Status,Total Price,Payment Method,Booking Created (MYT),Payment Date and Time (MYT)\n';
             snapshot.forEach(doc => {
                 const b = doc.data();
-                csv += `"${b.bookingId || ''}","${b.name || ''}","${b.email || ''}","${b.phone || ''}","${roomNames[b.roomType] || b.roomType}","${b.checkIn}","${b.checkOut}",${b.guests || 0},"${b.status || 'pending'}","${b.totalPrice || '0.00'}","${b.paymentMethod || ''}"\n`;
+                csv += `"${b.bookingId || ''}","${b.name || ''}","${b.email || ''}","${b.phone || ''}","${roomNames[b.roomType] || b.roomType}","${b.checkIn}","${b.checkOut}",${b.guests || 0},"${b.status || 'pending'}","${b.totalPrice || '0.00'}","${b.paymentMethod || ''}","${formatPaymentDate(b.createdAt)}","${paymentDate(b)}"\n`;
             });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
