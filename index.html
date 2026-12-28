@@ -8706,75 +8706,77 @@ RM189 <span>School / Public Holiday / night / room</span>
             // WHATSAPP MESSAGE
             // ==============================================
 
-            function prepareWhatsAppMessage() {
-                const rateType =
-                    getBookingRateType();
+           
+function prepareWhatsAppMessage() {
+    const rateType =
+        getBookingRateType();
 
-                let message =
-                    `🟢 *NEW BOOKING REQUEST* 🟢\n\n`;
+    let message =
+        `🟢 *NEW BOOKING REQUEST* 🟢\n\n`;
 
-                message +=
-                    `━━━━━━━━━━━━━━━━━━\n`;
+    message +=
+        `━━━━━━━━━━━━━━━━━━\n`;
 
-                message +=
-                    `*Booking ID:* ${bookingData.bookingId}\n`;
+    message +=
+        `*Booking ID:* ${bookingData.bookingId}\n`;
 
-                message +=
-                    `━━━━━━━━━━━━━━━━━━\n\n`;
+    message +=
+        `━━━━━━━━━━━━━━━━━━\n\n`;
 
-                message +=
-                    `👤 *Guest Details:*\n`;
+    message +=
+        `👤 *Guest Details:*\n`;
 
-                message +=
-                    `Name: ${bookingData.name}\n`;
+    message +=
+        `Name: ${bookingData.name}\n`;
 
-                message +=
-                    `Email: ${bookingData.email}\n`;
+    message +=
+        `Email: ${bookingData.email}\n`;
 
-                message +=
-                    `Phone: ${bookingData.phone}\n\n`;
+    message +=
+        `Phone: ${bookingData.phone}\n\n`;
 
-                message +=
-                    `🏠 *Room Details:*\n`;
+    message +=
+        `🏠 *Room Details:*\n`;
 
-                message +=
-                    `Room Type: ${roomNames[bookingData.roomType] || bookingData.roomType} ${rateType}\n`;
+    message +=
+        `Room Type: ${(roomNames[bookingData.roomType] || bookingData.roomType).replace(/\s*-\s*\d+\s+rooms?\s*\([^)]*\)/gi, '').trim()} ${rateType}\n`;
 
-                message +=
-                    `Guests: ${bookingData.guests} pax\n\n`;
+    message +=
+        `Guests: ${bookingData.guests} pax\n\n`;
 
-                message +=
-                    `📅 *Stay Period:*\n`;
+    message +=
+        `📅 *Stay Period:*\n`;
 
-                message +=
-                    `Check-in: ${formatDate(bookingData.checkIn)}\n`;
+    message +=
+        `Check-in: ${formatDate(bookingData.checkIn)}\n`;
 
-                message +=
-                    `Check-out: ${formatDate(bookingData.checkOut)}\n`;
+    message +=
+        `Check-out: ${formatDate(bookingData.checkOut)}\n`;
 
-                message +=
-                    `Nights: ${bookingData.nights}\n\n`;
+    message +=
+        `Nights: ${bookingData.nights}\n\n`;
 
-                message +=
-                    `💰 *Payment:*\n`;
+    message +=
+        `💰 *Payment:*\n`;
 
-                message +=
-                    `Total Amount: RM ${bookingData.totalPrice.toFixed(2)}\n`;
+    message +=
+        `Total Amount: RM ${bookingData.totalPrice.toFixed(2)}\n`;
 
-                message +=
-                    `Payment Method: ${bookingData.paymentMethod}\n\n`;
+    message +=
+        `Payment Method: ${bookingData.paymentMethod}\n\n`;
 
-                message +=
-                    `📎 *Status:* Pending Payment Verification\n`;
+    message +=
+        `📎 *Status:* Pending Payment Verification\n`;
 
-                message +=
-                    `━━━━━━━━━━━━━━━━━━\n`;
+    message +=
+        `━━━━━━━━━━━━━━━━━━\n`;
 
-                message +=
-                    `Please confirm this booking and verify payment. Thank you!`;
+    message +=
+        `Please confirm this booking and verify payment. Thank you!`;
 
-                return message;
-            }
+    return message;
+}
+
 
             // ==============================================
             // SAVE BOOKING TO FIREBASE
